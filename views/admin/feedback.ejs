@@ -1,0 +1,51 @@
+<%- include('../partials/admin-header') %>
+
+<% if (unread > 0) { %>
+<div class="admin-toolbar" style="justify-content:space-between;align-items:center">
+  <span class="td-muted"><%= unread %> unread message<%= unread !== 1 ? 's' : '' %></span>
+  <form method="POST" action="/admin/feedback/0/read_all">
+    <button class="btn btn-ghost btn-sm">✅ Mark All Read</button>
+  </form>
+</div>
+<% } %>
+
+<div class="feedback-list">
+  <% feedbacks.forEach(f => { %>
+  <div class="feedback-card <%= !f.is_read ? 'unread' : '' %>">
+    <div class="feedback-header">
+      <div class="feedback-user">
+        <span class="user-avatar-sm" style="background:#1e6fa5"><%= (f.username||'?')[0].toUpperCase() %></span>
+        <strong><%= f.username || 'Anonymous' %></strong>
+        <span class="td-muted"><%= f.email || '' %></span>
+      </div>
+      <div class="feedback-meta">
+        <span class="star-display">
+          <% for(let i=1; i<=5; i++) { %><span class="<%= i<=f.rating?'star-filled':'star-empty' %>">★</span><% } %>
+        </span>
+        <span class="td-muted"><%= f.timeAgo %></span>
+        <% if (!f.is_read) { %><span class="badge badge-blue">New</span><% } %>
+      </div>
+    </div>
+    <p class="feedback-body"><%= f.feedback %></p>
+    <div class="action-btns">
+      <% if (!f.is_read) { %>
+        <form method="POST" action="/admin/feedback/<%= f.id %>/read" style="display:inline">
+          <button class="btn btn-ghost btn-xs">✅ Mark Read</button>
+        </form>
+      <% } else { %>
+        <form method="POST" action="/admin/feedback/<%= f.id %>/unread" style="display:inline">
+          <button class="btn btn-ghost btn-xs">Mark Unread</button>
+        </form>
+      <% } %>
+      <form method="POST" action="/admin/feedback/<%= f.id %>/delete" style="display:inline" onsubmit="return confirm('Delete this feedback?')">
+        <button class="btn btn-danger btn-xs">Delete</button>
+      </form>
+    </div>
+  </div>
+  <% }) %>
+  <% if (feedbacks.length === 0) { %>
+    <div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No feedback yet</div></div>
+  <% } %>
+</div>
+
+<%- include('../partials/admin-footer') %>

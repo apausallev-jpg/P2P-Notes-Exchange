@@ -1,0 +1,72 @@
+<%- include('../partials/admin-header') %>
+
+<div class="admin-toolbar">
+  <form method="GET" action="/admin/users" class="admin-search-form">
+    <input type="text" name="search" class="form-input" placeholder="Search username or email..." value="<%= search %>"/>
+    <select name="filter" class="form-select" onchange="this.form.submit()">
+      <option value="all" <%= filter==='all'?'selected':'' %>>All Users</option>
+      <option value="active" <%= filter==='active'?'selected':'' %>>Active</option>
+      <option value="admin" <%= filter==='admin'?'selected':'' %>>Admins</option>
+      <option value="banned" <%= filter==='banned'?'selected':'' %>>Banned</option>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Search</button>
+  </form>
+</div>
+
+<div class="admin-table-card">
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr><th>User</th><th>Email</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <% users.forEach(u => { %>
+        <tr class="<%= u.is_banned ? 'row-banned' : '' %>">
+          <td>
+            <span class="user-avatar-sm" style="background:<%= u.avatar_color %>"><%= u.username[0].toUpperCase() %></span>
+            <%= u.username %>
+            <% if (u.is_admin) { %><span class="badge badge-featured">🛡️ Admin</span><% } %>
+          </td>
+          <td class="td-muted"><%= u.email %></td>
+          <td>
+            <% if (u.is_banned) { %><span class="badge badge-danger">Banned</span>
+            <% } else { %><span class="badge badge-green">Active</span><% } %>
+          </td>
+          <td class="td-muted"><%= u.timeAgo %></td>
+          <td>
+            <% if (u.id !== user.id) { %>
+            <div class="action-btns">
+              <% if (!u.is_banned) { %>
+                <form method="POST" action="/admin/users/<%= u.id %>/ban" style="display:inline">
+                  <button class="btn btn-danger btn-xs">Ban</button>
+                </form>
+              <% } else { %>
+                <form method="POST" action="/admin/users/<%= u.id %>/unban" style="display:inline">
+                  <button class="btn btn-ghost btn-xs">Unban</button>
+                </form>
+              <% } %>
+              <% if (!u.is_admin) { %>
+                <form method="POST" action="/admin/users/<%= u.id %>/make_admin" style="display:inline">
+                  <button class="btn btn-ghost btn-xs">Make Admin</button>
+                </form>
+              <% } else { %>
+                <form method="POST" action="/admin/users/<%= u.id %>/remove_admin" style="display:inline">
+                  <button class="btn btn-ghost btn-xs">Remove Admin</button>
+                </form>
+              <% } %>
+              <form method="POST" action="/admin/users/<%= u.id %>/delete" style="display:inline" onsubmit="return confirm('Delete user <%= u.username %>?')">
+                <button class="btn btn-danger btn-xs">Delete</button>
+              </form>
+            </div>
+            <% } else { %>
+            <span class="td-muted">(You)</span>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

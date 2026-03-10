@@ -1,0 +1,149 @@
+<%- include('../partials/header') %>
+
+<div class="container">
+  <!-- Hero -->
+  <div class="page-hero">
+    <div class="hero-content">
+      <h1>Peer-to-Peer<br><span class="hero-accent">Note Exchange</span></h1>
+      <p>Upload, discover, and vote on the best study materials from your course peers.</p>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="hero-stat-num">📄 <%= stats.pdfs || 0 %></span><span class="hero-stat-label">PDFs</span></div>
+      <div class="hero-stat"><span class="hero-stat-num">🖼️ <%= stats.images || 0 %></span><span class="hero-stat-label">Images</span></div>
+      <div class="hero-stat"><span class="hero-stat-num">🔗 <%= stats.links || 0 %></span><span class="hero-stat-label">Links</span></div>
+      <div class="hero-stat"><span class="hero-stat-num">🏆 +<%= stats.best_score || 0 %></span><span class="hero-stat-label">Best Score</span></div>
+    </div>
+  </div>
+
+  <!-- Search & Sort -->
+  <form method="GET" action="/" class="search-form">
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" name="search" class="search-input" placeholder="Search notes, descriptions, tags..." value="<%= filters.search %>"/>
+      <div class="sort-group">
+        <button type="submit" name="sort" value="top" class="sort-btn <%= filters.sort === 'top' ? 'active' : '' %>">🏆 Top</button>
+        <button type="submit" name="sort" value="new" class="sort-btn <%= filters.sort === 'new' ? 'active' : '' %>">🆕 New</button>
+        <button type="submit" name="sort" value="hot" class="sort-btn <%= filters.sort === 'hot' ? 'active' : '' %>">🔥 Hot</button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-row">
+      <select name="subject" class="filter-select" onchange="this.form.submit()">
+        <option value="">📚 Subject</option>
+        <% SUBJECTS.forEach(s => { %>
+          <option value="<%= s %>" <%= filters.subject === s ? 'selected' : '' %>><%= s %></option>
+        <% }) %>
+      </select>
+      <select name="professor" class="filter-select" onchange="this.form.submit()">
+        <option value="">🎓 Instructor</option>
+        <% professors.forEach(p => { %>
+          <option value="<%= p %>" <%= filters.professor === p ? 'selected' : '' %>><%= p %></option>
+        <% }) %>
+      </select>
+      <select name="semester" class="filter-select" onchange="this.form.submit()">
+        <option value="">📅 Semester</option>
+        <% SEMESTERS.forEach(s => { %>
+          <option value="<%= s %>" <%= filters.semester === s ? 'selected' : '' %>><%= s %></option>
+        <% }) %>
+      </select>
+      <select name="category" class="filter-select" onchange="this.form.submit()">
+        <option value="">📂 Category</option>
+        <% CATEGORIES.forEach(c => { %>
+          <option value="<%= c %>" <%= filters.category === c ? 'selected' : '' %>><%= c %></option>
+        <% }) %>
+      </select>
+      <% if (filters.search || filters.subject || filters.professor || filters.semester || filters.category) { %>
+        <a href="/" class="clear-btn">✕ Clear</a>
+      <% } %>
+    </div>
+  </form>
+
+  <div class="results-count"><%= notes.length %> RESULT<%= notes.length !== 1 ? 'S' : '' %></div>
+
+  <!-- Notes Grid -->
+  <div class="notes-list">
+    <% if (notes.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <div class="empty-title">No notes found</div>
+      <div class="empty-sub">Try adjusting your filters or <a href="/notes/upload">be the first to share!</a></div>
+    </div>
+    <% } else { %>
+    <% notes.forEach(note => { %>
+    <div class="note-card <%= note.is_featured ? 'featured' : '' %>">
+      <!-- Vote Column -->
+      <div class="vote-col">
+        <% if (user) { %>
+          <a href="/vote?note_id=<%= note.id %>&dir=up&back=<%= encodeURIComponent(filters.search || filters.subject ? '/?search='+filters.search+'&subject='+filters.subject : '/') %>" class="vote-btn <%= note.userVote === 'up' ? 'voted-up' : '' %>" title="Upvote">▲</a>
+        <% } else { %>
+          <a href="/auth/login" class="vote-btn" title="Login to vote">▲</a>
+        <% } %>
+        <span class="vote-score <%= note.score > 0 ? 'pos' : note.score < 0 ? 'neg' : 'zero' %>">
+          <%= note.score > 0 ? '+' + note.score : note.score %>
+        </span>
+        <% if (user) { %>
+          <a href="/vote?note_id=<%= note.id %>&dir=down&back=/" class="vote-btn <%= note.userVote === 'down' ? 'voted-down' : '' %>" title="Downvote">▼</a>
+        <% } else { %>
+          <a href="/auth/login" class="vote-btn" title="Login to vote">▼</a>
+        <% } %>
+      </div>
+
+      <!-- Content -->
+      <div class="note-body">
+        <div class="note-top">
+          <span class="note-type-icon"><%= note.typeIcon %></span>
+          <div class="note-title-wrap">
+            <% if (note.file_type === 'link') { %>
+              <a href="<%= note.link_url %>" target="_blank" rel="noopener" class="note-title">
+                <%= note.title %> <span class="note-open-link">↗ Open</span>
+              </a>
+            <% } else if (note.file_path) { %>
+              <a href="<%= note.file_path %>" target="_blank" class="note-title">
+                <%= note.title %> <span class="note-open-link">↗ View</span>
+              </a>
+            <% } else { %>
+              <span class="note-title"><%= note.title %></span>
+            <% } %>
+            <div class="note-badges">
+              <span class="badge badge-blue"><%= note.subject_code %></span>
+              <span class="badge badge-orange"><%= note.semester %></span>
+              <span class="badge badge-<%= note.categoryColor %>"><%= note.category %></span>
+              <% if (note.is_featured) { %><span class="badge badge-featured">⭐ Featured</span><% } %>
+            </div>
+          </div>
+        </div>
+
+        <% if (note.description) { %>
+          <p class="note-desc"><%= note.description %></p>
+        <% } %>
+
+        <% if (note.tags && note.tags.length > 0) { %>
+        <div class="note-tags">
+          <% note.tags.forEach(tag => { %>
+            <a href="/?search=<%= encodeURIComponent(tag) %>" class="note-tag">#<%= tag %></a>
+          <% }) %>
+        </div>
+        <% } %>
+
+        <div class="note-meta">
+          <span class="meta-item">
+            <% if (note.avatar_pic) { %>
+              <img src="<%= note.avatar_pic %>" class="avatar-sm" alt=""/>
+            <% } else { %>
+              <span class="avatar-sm-color" style="background:<%= note.avatar_color %>"><%= note.username[0].toUpperCase() %></span>
+            <% } %>
+            <%= note.username %>
+          </span>
+          <span class="meta-item">🎓 <%= note.professor %></span>
+          <span class="meta-item">🕐 <%= note.timeAgo %></span>
+          <span class="note-file-badge"><%= note.file_type.toUpperCase() %></span>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

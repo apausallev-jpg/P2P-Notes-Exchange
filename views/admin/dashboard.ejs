@@ -1,0 +1,99 @@
+<%- include('../partials/admin-header') %>
+
+<!-- Stats Grid -->
+<div class="admin-stats-grid">
+  <div class="admin-stat-card">
+    <div class="stat-icon">👥</div>
+    <div class="stat-info"><div class="stat-num"><%= stats.users %></div><div class="stat-label">Total Users</div></div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="stat-icon">📝</div>
+    <div class="stat-info"><div class="stat-num"><%= stats.notes %></div><div class="stat-label">Total Notes</div></div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="stat-icon">🗳️</div>
+    <div class="stat-info"><div class="stat-num"><%= stats.votes %></div><div class="stat-label">Total Votes</div></div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="stat-icon">⭐</div>
+    <div class="stat-info"><div class="stat-num"><%= stats.featured %></div><div class="stat-label">Featured Notes</div></div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="stat-icon">🚫</div>
+    <div class="stat-info"><div class="stat-num"><%= stats.banned %></div><div class="stat-label">Banned Users</div></div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="stat-icon">💬</div>
+    <div class="stat-info"><div class="stat-num"><%= stats.unreadFeedback %></div><div class="stat-label">Unread Feedback</div></div>
+  </div>
+</div>
+
+<div class="admin-two-col">
+  <!-- Recent Notes -->
+  <div class="admin-table-card">
+    <div class="admin-table-header">
+      <h2>Recent Notes</h2>
+      <a href="/admin/notes" class="btn btn-ghost btn-sm">View All</a>
+    </div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Title</th><th>User</th><th>Subject</th><th>When</th></tr></thead>
+        <tbody>
+          <% recentNotes.forEach(n => { %>
+          <tr>
+            <td class="td-title"><%= n.title.length > 35 ? n.title.substring(0,35)+'...' : n.title %></td>
+            <td><%= n.username %></td>
+            <td><span class="badge badge-blue"><%= n.subject_code %></span></td>
+            <td class="td-muted"><%= n.timeAgo %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Recent Users -->
+  <div class="admin-table-card">
+    <div class="admin-table-header">
+      <h2>Recent Users</h2>
+      <a href="/admin/users" class="btn btn-ghost btn-sm">View All</a>
+    </div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Username</th><th>Email</th><th>Joined</th></tr></thead>
+        <tbody>
+          <% recentUsers.forEach(u => { %>
+          <tr>
+            <td>
+              <span class="user-avatar-sm" style="background:<%= u.avatar_color %>"><%= u.username[0].toUpperCase() %></span>
+              <%= u.username %>
+              <% if (u.is_admin) { %><span class="badge badge-featured">Admin</span><% } %>
+            </td>
+            <td class="td-muted"><%= u.email %></td>
+            <td class="td-muted"><%= u.timeAgo %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Subject Chart -->
+<div class="admin-table-card">
+  <div class="admin-table-header"><h2>Notes by Subject</h2></div>
+  <div class="subject-bars">
+    <% const maxCount = Math.max(...subjectStats.map(s => parseInt(s.count)), 1); %>
+    <% subjectStats.forEach(s => { %>
+    <div class="subject-bar-row">
+      <span class="subject-bar-label"><%= s.subject_code %></span>
+      <div class="subject-bar-track">
+        <div class="subject-bar-fill" style="width:<%= Math.round(parseInt(s.count)/maxCount*100) %>%"></div>
+      </div>
+      <span class="subject-bar-count"><%= s.count %></span>
+    </div>
+    <% }) %>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

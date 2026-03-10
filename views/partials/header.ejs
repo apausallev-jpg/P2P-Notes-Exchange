@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= title %> — P2P Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+
+<!-- Mobile overlay -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <a href="/" class="sidebar-logo">
+    <div class="logo-icon">📚</div>
+    <div class="logo-text">
+      <div class="logo-title">P2P Notes</div>
+      <div class="logo-sub">Note Exchange</div>
+    </div>
+  </a>
+
+  <% if (user) { %>
+  <div class="sidebar-profile">
+    <div class="profile-avatar-wrap">
+      <% if (user.avatar_pic) { %>
+        <img src="<%= user.avatar_pic %>" class="avatar-img-lg" alt=""/>
+      <% } else { %>
+        <div class="avatar-lg" style="background:<%= user.avatar_color %>"><%= user.username[0].toUpperCase() %></div>
+      <% } %>
+    </div>
+    <div class="profile-name"><%= user.username %></div>
+    <% if (user.is_admin) { %><div class="admin-badge">🛡️ Admin</div><% } %>
+  </div>
+  <a href="/notes/upload" class="sidebar-share-btn">✚ Share Notes</a>
+  <% } else { %>
+  <div class="sidebar-guest">
+    <p>Join to share and vote on notes</p>
+    <div class="guest-btns">
+      <a href="/auth/login" class="btn btn-ghost btn-sm">Login</a>
+      <a href="/auth/register" class="btn btn-primary btn-sm">Join Free</a>
+    </div>
+  </div>
+  <% } %>
+
+  <nav class="sidebar-nav">
+    <span class="nav-section-label">EXPLORE</span>
+    <a href="/" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'home' ? 'active' : '' %>"><span class="nav-link-icon">🏠</span> Home Feed</a>
+    <a href="/?sort=new" class="nav-link"><span class="nav-link-icon">🆕</span> New Notes</a>
+    <a href="/?sort=hot" class="nav-link"><span class="nav-link-icon">🔥</span> Hot Today</a>
+
+    <% if (user) { %>
+    <span class="nav-section-label">MY ACCOUNT</span>
+    <a href="/notes/upload" class="nav-link"><span class="nav-link-icon">📤</span> Upload Note</a>
+    <a href="/settings" class="nav-link"><span class="nav-link-icon">⚙️</span> Settings</a>
+    <a href="/feedback" class="nav-link"><span class="nav-link-icon">💬</span> Feedback</a>
+    <% if (user.is_admin) { %>
+    <span class="nav-section-label">ADMIN</span>
+    <a href="/admin" class="nav-link admin-link"><span class="nav-link-icon">🛡️</span> Dashboard</a>
+    <a href="/admin/users" class="nav-link admin-link"><span class="nav-link-icon">👥</span> Users</a>
+    <a href="/admin/notes" class="nav-link admin-link"><span class="nav-link-icon">📝</span> Notes</a>
+    <a href="/admin/feedback" class="nav-link admin-link"><span class="nav-link-icon">📬</span> Feedback</a>
+    <% } %>
+    <% } else { %>
+    <span class="nav-section-label">ACCOUNT</span>
+    <a href="/auth/login" class="nav-link"><span class="nav-link-icon">🔑</span> Login</a>
+    <a href="/auth/register" class="nav-link"><span class="nav-link-icon">✨</span> Register</a>
+    <% } %>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <% if (user) { %>
+    <a href="/auth/logout" class="btn-logout">Sign Out</a>
+    <% } %>
+    <div class="sidebar-footer-text">P2P Notes &copy; 2025</div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main-wrap">
+  <!-- Topbar -->
+  <header class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="topbar-title"><%= title %></div>
+    <div class="topbar-right">
+      <% if (user) { %>
+        <a href="/notes/upload" class="btn btn-primary btn-sm">+ Share</a>
+      <% } else { %>
+        <a href="/auth/login" class="btn btn-ghost btn-sm">Login</a>
+        <a href="/auth/register" class="btn btn-primary btn-sm">Join</a>
+      <% } %>
+    </div>
+  </header>
+
+  <!-- Flash -->
+  <% if (flash) { %>
+  <div class="flash flash-<%= flash.type %>">
+    <span><%= flash.type === 'success' ? '✅' : '❌' %> <%= flash.msg %></span>
+    <button onclick="this.parentElement.remove()" class="flash-close">×</button>
+  </div>
+  <% } %>
+
+  <!-- Page Content -->
+  <main class="page-content">

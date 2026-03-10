@@ -1,0 +1,64 @@
+<%- include('../partials/admin-header') %>
+
+<div class="admin-toolbar">
+  <form method="GET" action="/admin/notes" class="admin-search-form">
+    <select name="subject" class="form-select" onchange="this.form.submit()">
+      <option value="">All Subjects</option>
+      <% subjects.forEach(s => { %><option value="<%= s %>" <%= filters.subject===s?'selected':'' %>><%= s %></option><% }) %>
+    </select>
+    <select name="category" class="form-select" onchange="this.form.submit()">
+      <option value="">All Categories</option>
+      <% categories.forEach(c => { %><option value="<%= c %>" <%= filters.category===c?'selected':'' %>><%= c %></option><% }) %>
+    </select>
+    <select name="sort" class="form-select" onchange="this.form.submit()">
+      <option value="new" <%= filters.sort==='new'?'selected':'' %>>Newest</option>
+      <option value="top" <%= filters.sort==='top'?'selected':'' %>>Top Rated</option>
+      <option value="featured" <%= filters.sort==='featured'?'selected':'' %>>Featured First</option>
+    </select>
+  </form>
+</div>
+
+<div class="admin-table-card">
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr><th>Title</th><th>User</th><th>Subject</th><th>Votes</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <% notes.forEach(n => { %>
+        <tr>
+          <td class="td-title">
+            <%= n.title.length > 40 ? n.title.substring(0,40)+'...' : n.title %>
+            <div class="td-sub"><%= n.category %> · <%= n.file_type.toUpperCase() %> · <%= n.timeAgo %></div>
+          </td>
+          <td><%= n.username %></td>
+          <td><span class="badge badge-blue"><%= n.subject_code %></span></td>
+          <td><span class="vote-score <%= (n.upvotes-n.downvotes)>0?'pos':'zero' %>">+<%= n.upvotes-n.downvotes %></span></td>
+          <td><% if (n.is_featured) { %><span class="badge badge-featured">⭐ Featured</span><% } else { %><span class="td-muted">Normal</span><% } %></td>
+          <td>
+            <div class="action-btns">
+              <% if (!n.is_featured) { %>
+                <form method="POST" action="/admin/notes/<%= n.id %>/feature" style="display:inline">
+                  <button class="btn btn-ghost btn-xs">⭐ Feature</button>
+                </form>
+              <% } else { %>
+                <form method="POST" action="/admin/notes/<%= n.id %>/unfeature" style="display:inline">
+                  <button class="btn btn-ghost btn-xs">Unfeature</button>
+                </form>
+              <% } %>
+              <form method="POST" action="/admin/notes/<%= n.id %>/reset_votes" style="display:inline">
+                <button class="btn btn-ghost btn-xs">Reset Votes</button>
+              </form>
+              <form method="POST" action="/admin/notes/<%= n.id %>/delete" style="display:inline" onsubmit="return confirm('Delete this note?')">
+                <button class="btn btn-danger btn-xs">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

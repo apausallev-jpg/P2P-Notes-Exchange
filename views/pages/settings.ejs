@@ -1,0 +1,70 @@
+<%- include('../partials/header') %>
+
+<div class="container container-narrow">
+  <div class="page-header">
+    <h1>⚙️ Settings</h1>
+    <p>Manage your profile and account preferences</p>
+  </div>
+
+  <% if (error) { %><div class="alert alert-error">❌ <%= error %></div><% } %>
+  <% if (success) { %><div class="alert alert-success">✅ <%= success %></div><% } %>
+
+  <!-- Avatar -->
+  <div class="settings-card">
+    <h2 class="settings-section-title">Profile Picture</h2>
+    <div class="avatar-preview-row">
+      <% if (user.avatar_pic) { %>
+        <img src="<%= user.avatar_pic %>" class="avatar-preview" alt=""/>
+      <% } else { %>
+        <div class="avatar-preview-color" style="background:<%= user.avatar_color %>"><%= user.username[0].toUpperCase() %></div>
+      <% } %>
+      <div>
+        <form method="POST" action="/settings/avatar-upload" enctype="multipart/form-data">
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer">
+            📷 Upload Photo
+            <input type="file" name="avatar" accept="image/*" style="display:none" onchange="this.form.submit()"/>
+          </label>
+        </form>
+        <div class="form-hint mt-2">JPG, PNG, GIF, WebP accepted</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Avatar Color -->
+  <div class="settings-card">
+    <h2 class="settings-section-title">Avatar Color</h2>
+    <form method="POST" action="/settings/avatar-color" class="color-form">
+      <div class="color-swatches">
+        <% ['#1e6fa5','#6fcf97','#f2994a','#9b59b6','#e74c3c','#1abc9c','#3498db','#e67e22','#2ecc71','#e91e63'].forEach(c => { %>
+          <button type="submit" name="avatar_color" value="<%= c %>" class="color-swatch <%= user.avatar_color === c ? 'active' : '' %>" style="background:<%= c %>" title="<%= c %>"></button>
+        <% }) %>
+      </div>
+      <div class="color-custom-row">
+        <input type="color" name="avatar_color" id="custom-color" value="<%= user.avatar_color %>" class="color-picker"/>
+        <button type="submit" class="btn btn-ghost btn-sm">Apply Custom Color</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Change Password -->
+  <div class="settings-card">
+    <h2 class="settings-section-title">Change Password</h2>
+    <form method="POST" action="/settings/password" class="auth-form">
+      <div class="form-group">
+        <label class="form-label">Current Password</label>
+        <input type="password" name="current_password" class="form-input" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">New Password</label>
+        <input type="password" name="new_password" class="form-input" minlength="6" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm New Password</label>
+        <input type="password" name="confirm_password" class="form-input" required/>
+      </div>
+      <button type="submit" class="btn btn-primary">Update Password</button>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

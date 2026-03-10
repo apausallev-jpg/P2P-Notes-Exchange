@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+
+<div class="container container-narrow">
+  <div class="page-header">
+    <h1>💬 Feedback</h1>
+    <p>Help us improve by sharing your thoughts</p>
+  </div>
+
+  <% if (error) { %><div class="alert alert-error">❌ <%= error %></div><% } %>
+  <% if (success) { %><div class="alert alert-success">✅ <%= success %></div><% } %>
+
+  <div class="settings-card">
+    <form method="POST" action="/feedback" class="auth-form">
+      <div class="form-group">
+        <label class="form-label">Rating</label>
+        <div class="star-rating" id="star-rating">
+          <% for(let i=1; i<=5; i++) { %>
+            <button type="button" class="star-btn" data-val="<%= i %>">★</button>
+          <% } %>
+        </div>
+        <input type="hidden" name="rating" id="rating-val" value="5"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your Feedback <span class="required">*</span></label>
+        <textarea name="feedback" class="form-textarea" rows="5" placeholder="Tell us what you think, what's missing, or what could be better..." required minlength="10"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Send Feedback</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const stars = document.querySelectorAll('.star-btn');
+let current = 5;
+function setStars(val) {
+  stars.forEach((s,i) => s.classList.toggle('active', i < val));
+  document.getElementById('rating-val').value = val;
+  current = val;
+}
+setStars(5);
+stars.forEach((s,i) => {
+  s.addEventListener('click', () => setStars(i+1));
+  s.addEventListener('mouseenter', () => stars.forEach((ss,j) => ss.classList.toggle('hover', j <= i)));
+  s.addEventListener('mouseleave', () => stars.forEach(ss => ss.classList.remove('hover')));
+});
+</script>
+
+<%- include('../partials/footer') %>

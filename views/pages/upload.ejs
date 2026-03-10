@@ -1,0 +1,145 @@
+<%- include('../partials/header') %>
+
+<div class="container container-narrow">
+  <div class="page-header">
+    <h1>📤 Share Notes</h1>
+    <p>Contribute to your community by sharing study materials</p>
+  </div>
+
+  <% if (error) { %>
+    <div class="alert alert-error">❌ <%= error %></div>
+  <% } %>
+
+  <div class="upload-card">
+    <form method="POST" action="/notes/upload" enctype="multipart/form-data" class="upload-form" id="uploadForm">
+
+      <!-- Upload Type Toggle -->
+      <div class="form-group">
+        <label class="form-label">Upload Type</label>
+        <div class="type-toggle">
+          <button type="button" class="type-btn active" id="btn-file" onclick="switchType('file')">📁 File Upload</button>
+          <button type="button" class="type-btn" id="btn-link" onclick="switchType('link')">🔗 Share Link</button>
+        </div>
+        <input type="hidden" name="upload_type" id="upload_type" value="file"/>
+      </div>
+
+      <!-- File Upload Area -->
+      <div id="file-section" class="form-group">
+        <label class="form-label">File <span class="required">*</span></label>
+        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('note_file').click()">
+          <div class="drop-icon">📂</div>
+          <div class="drop-text">Click to browse or drag & drop</div>
+          <div class="drop-hint">PDF, JPG, PNG — Max 20MB</div>
+          <div class="drop-filename" id="drop-filename"></div>
+        </div>
+        <input type="file" name="note_file" id="note_file" class="file-input-hidden" accept=".pdf,.jpg,.jpeg,.png"/>
+      </div>
+
+      <!-- Link Input -->
+      <div id="link-section" class="form-group" style="display:none">
+        <label class="form-label">URL <span class="required">*</span></label>
+        <input type="url" name="link_url" class="form-input" placeholder="https://..."/>
+      </div>
+
+      <!-- Title -->
+      <div class="form-group">
+        <label class="form-label">Title <span class="required">*</span></label>
+        <input type="text" name="title" class="form-input" placeholder="e.g. Complete DS&A Review for Finals" maxlength="200" required/>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea name="description" class="form-textarea" rows="3" placeholder="Briefly describe what's in these notes..."></textarea>
+      </div>
+
+      <!-- Grid fields -->
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Subject <span class="required">*</span></label>
+          <select name="subject" class="form-select" id="subject-select" onchange="toggleCustomSubject(this)" required>
+            <option value="">Select subject...</option>
+            <% SUBJECTS.forEach(s => { %>
+              <option value="<%= s %>"><%= s %></option>
+            <% }) %>
+            <option value="__custom__">✏️ Type custom...</option>
+          </select>
+          <input type="text" id="custom-subject" class="form-input mt-2" placeholder="Enter subject code (e.g. CS401)" maxlength="20" style="display:none" oninput="this.value=this.value.toUpperCase()"/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Instructor <span class="required">*</span></label>
+          <input type="text" name="professor" class="form-input" placeholder="e.g. Dr. Santos" maxlength="100" required/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Semester <span class="required">*</span></label>
+          <select name="semester" class="form-select" id="semester-select" onchange="toggleCustomSemester(this)" required>
+            <option value="">Select semester...</option>
+            <% SEMESTERS.forEach(s => { %>
+              <option value="<%= s %>"><%= s %></option>
+            <% }) %>
+            <option value="__custom__">✏️ Type custom...</option>
+          </select>
+          <input type="text" id="custom-semester" class="form-input mt-2" placeholder="e.g. Summer 2026" style="display:none"/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Category <span class="required">*</span></label>
+          <select name="category" class="form-select" required>
+            <option value="">Select category...</option>
+            <% CATEGORIES.forEach(c => { %>
+              <option value="<%= c %>"><%= c %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tags -->
+      <div class="form-group">
+        <label class="form-label">Tags</label>
+        <input type="text" name="tags" class="form-input" placeholder="algorithms, finals, cheatsheet (comma separated)" maxlength="300"/>
+      </div>
+
+      <div class="form-actions">
+        <a href="/" class="btn btn-ghost">Cancel</a>
+        <button type="submit" class="btn btn-primary">📤 Share Notes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function switchType(type) {
+  document.getElementById('upload_type').value = type;
+  document.getElementById('file-section').style.display = type === 'file' ? 'block' : 'none';
+  document.getElementById('link-section').style.display = type === 'link' ? 'block' : 'none';
+  document.getElementById('btn-file').classList.toggle('active', type === 'file');
+  document.getElementById('btn-link').classList.toggle('active', type === 'link');
+}
+function toggleCustomSubject(sel) {
+  const ci = document.getElementById('custom-subject');
+  if (sel.value === '__custom__') { ci.style.display='block'; ci.name='subject'; ci.required=true; sel.name=''; }
+  else { ci.style.display='none'; ci.name=''; ci.required=false; sel.name='subject'; }
+}
+function toggleCustomSemester(sel) {
+  const ci = document.getElementById('custom-semester');
+  if (sel.value === '__custom__') { ci.style.display='block'; ci.name='semester'; ci.required=true; sel.name=''; }
+  else { ci.style.display='none'; ci.name=''; ci.required=false; sel.name='semester'; }
+}
+// Drop zone
+const dz = document.getElementById('drop-zone');
+const fi = document.getElementById('note_file');
+fi.addEventListener('change', () => {
+  document.getElementById('drop-filename').textContent = fi.files[0]?.name || '';
+  dz.classList.add('has-file');
+});
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('drag-over');
+  if (e.dataTransfer.files[0]) { fi.files = e.dataTransfer.files; document.getElementById('drop-filename').textContent = fi.files[0].name; dz.classList.add('has-file'); }
+});
+</script>
+
+<%- include('../partials/footer') %>

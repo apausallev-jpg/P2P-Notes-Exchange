@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= title %> — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link rel="stylesheet" href="/css/admin.css"/>
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+  <!-- Admin Sidebar -->
+  <aside class="admin-sidebar" id="admin-sidebar">
+    <div class="admin-sidebar-header">
+      <a href="/" class="admin-logo">
+        <span>📚</span>
+        <div>
+          <div class="admin-logo-title">P2P Notes</div>
+          <div class="admin-logo-sub">Admin Panel</div>
+        </div>
+      </a>
+    </div>
+    <nav class="admin-nav">
+      <a href="/admin" class="admin-nav-link <%= title === 'Admin Dashboard' ? 'active' : '' %>">📊 Dashboard</a>
+      <a href="/admin/users" class="admin-nav-link <%= title === 'Manage Users' ? 'active' : '' %>">👥 Users</a>
+      <a href="/admin/notes" class="admin-nav-link <%= title === 'Manage Notes' ? 'active' : '' %>">📝 Notes</a>
+      <a href="/admin/feedback" class="admin-nav-link <%= title === 'Feedback' ? 'active' : '' %>">
+        💬 Feedback
+        <% if (typeof unreadFeedback !== 'undefined' && unreadFeedback > 0) { %>
+          <span class="admin-badge"><%= unreadFeedback %></span>
+        <% } %>
+      </a>
+    </nav>
+    <div class="admin-sidebar-footer">
+      <a href="/" class="admin-nav-link">← Back to Site</a>
+      <a href="/auth/logout" class="admin-nav-link">Sign Out</a>
+    </div>
+  </aside>
+
+  <!-- Admin Main -->
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <button class="hamburger" onclick="toggleAdminSidebar()"><span></span><span></span><span></span></button>
+      <h1 class="admin-page-title"><%= title %></h1>
+      <div class="admin-user">🛡️ <%= user.username %></div>
+    </header>
+    <div class="admin-content">
